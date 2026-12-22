@@ -39,7 +39,7 @@ export function Footer() {
             transition={{ delay: 0.2, duration: 0.5 }}
             viewport={{ once: true }}
           >
-            &copy; {currentYear} Rohit Sony. All rights reserved.
+            &copy; {currentYear} Rohit Soni. All rights reserved.
           </motion.div>
         </motion.div>
         

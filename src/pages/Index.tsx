@@ -8,7 +8,6 @@ import { HeroSection } from "@/components/sections/hero";
 import { Navbar } from "@/components/navbar";
 import { ProjectsSection } from "@/components/sections/projects";
 import { SkillsSection } from "@/components/sections/skills";
-import { TestimonialsSection } from "@/components/sections/testimonials";
 import { useEffect, useState } from "react";
 import { UnifiedBackground } from "@/components/unified-background";
 import { motion } from "framer-motion";
@@ -88,7 +87,6 @@ const Index = () => {
       <ExperienceSection />
       <EducationSection />
       <ProjectsSection />
-      <TestimonialsSection />
       <ContactSection />
       <Footer />
     </div>

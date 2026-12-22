@@ -16,7 +16,7 @@ export function AboutSection() {
     stats: [
       {
         title: resumeData.totalExperience,
-        description: "Years of Experience",
+        description: "Professional Experience",
         bgClass: "from-blue-500/20 to-cyan-400/20",
       },
       {
@@ -52,7 +52,7 @@ export function AboutSection() {
 
               <TextSpotlight className="relative">
                 <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-gradient mb-4">
-                  {aboutData?.title} with {aboutData?.experienceYears} years of
+                  {aboutData?.title} with {aboutData?.experienceYears} of
                   experience
                 </h2>
               </TextSpotlight>

@@ -74,7 +74,7 @@ export function SkillsSection() {
             viewport={{ once: true }}
             className="text-muted-foreground max-w-2xl"
           >
-            With {resumeData.bio.split(" ")[2]} years of experience, I've
+            With {resumeData.totalExperience} of experience, I've
             mastered a diverse range of technologies and tools to build
             exceptional web experiences.
           </motion.p>
