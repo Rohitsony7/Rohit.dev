@@ -14,6 +14,7 @@ const titles = [
   { text: "UI/UX Enthusiast", icon: "🎨" },
   { text: "Angular Developer", icon: "🅰️" },
   { text: "Software Engineer", icon: "💻" },
+  { text: "AI Enthusiast", icon: "🤖" },
 ];
 
 export function HeroSection() {

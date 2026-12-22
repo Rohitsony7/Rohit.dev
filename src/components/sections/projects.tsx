@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Briefcase, ExternalLink, Github, Loader2 } from "lucide-react";
+import { Briefcase, ExternalLink, Github, Loader2, Mic } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "../ui/button";
 import { toast } from "@/hooks/use-toast";
+import { resumeData } from "@/utils/resume-data";
 
 interface Repository {
   id: number;
@@ -123,6 +124,8 @@ export function ProjectsSection() {
           </div>
         </div>
 
+        <SideProjectCard />
+
         {/* Filters */}
         <div className="flex flex-wrap gap-2 mb-8">
           {languages.map((language) => (
@@ -158,6 +161,39 @@ export function ProjectsSection() {
         )}
       </div>
     </section>
+  );
+}
+
+// Featured side project, shown above the GitHub repositories
+function SideProjectCard() {
+  const { name, tagline, status, description, tags } = resumeData.sideProject;
+
+  return (
+    <div className="mb-12 rounded-xl border bg-card/50 backdrop-blur-sm p-6 md:p-8 flex flex-col sm:flex-row gap-6">
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 via-indigo-500 to-blue-500 text-white">
+        <Mic className="h-7 w-7" aria-hidden="true" />
+      </div>
+      <div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-1">
+          <h3 className="text-2xl font-bold tracking-tight">{name}</h3>
+          <span className="px-2.5 py-1 text-xs font-medium rounded-full border">
+            {status}
+          </span>
+        </div>
+        <p className="font-medium mb-3">{tagline}</p>
+        <p className="text-muted-foreground max-w-2xl mb-4">{description}</p>
+        <div className="flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              className="px-2 py-1 text-xs rounded-full bg-secondary text-secondary-foreground"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 

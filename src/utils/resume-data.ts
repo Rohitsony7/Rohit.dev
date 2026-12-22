@@ -15,6 +15,16 @@ export const resumeData = {
   github: "https://github.com/Rohitsony7",
   linkedin: "https://www.linkedin.com/in/rohitsony7/",
   bio: `Software Engineer with ${totalExperience} of professional experience and a good problem solver with a demonstrated history of working in the tech industry.`,
+  aiInterest:
+    "Outside work, I'm interested in AI and enjoy building with it. My current side project is Laddu, a personal voice assistant.",
+  sideProject: {
+    name: "Laddu",
+    tagline: "Personal voice assistant",
+    status: "Currently building",
+    description:
+      "A personal voice agent I'm building in my own time. It's where I explore AI hands-on, by making something I can actually talk to.",
+    tags: ["AI", "Voice Agent", "Side Project"],
+  },
   resumeLink: "/resume.pdf",
   totalExperience, // Reuse the calculated value
   skills: [
@@ -27,6 +37,7 @@ export const resumeData = {
     "HTML/CSS",
     "Chart.js",
     "D3.js",
+    "AI Tools",
   ],
   experience: [
     {
@@ -180,6 +191,7 @@ export const resumeData = {
   ],
   languages: ["English", "Hindi"],
   skills_categories: {
+    AI_tools: ["Claude", "ROO Code", "AI Studio"],
     frontend_stack: [
       "JavaScript",
       "TypeScript",

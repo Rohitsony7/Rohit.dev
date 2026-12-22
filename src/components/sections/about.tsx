@@ -11,7 +11,7 @@ export function AboutSection() {
     name: resumeData.name,
     title: resumeData.title,
     experienceYears: resumeData.totalExperience,
-    summary: [resumeData.bio],
+    summary: [resumeData.bio, resumeData.aiInterest],
     skills: resumeData.skills,
     stats: [
       {
@@ -95,7 +95,7 @@ export function AboutSection() {
               ))}
 
               <div className="flex flex-wrap gap-2 mt-6">
-                {aboutData?.skills.slice(0, 8).map((skill) => (
+                {aboutData?.skills.map((skill) => (
                   <MutedButton key={skill}>{skill}</MutedButton>
                 ))}
               </div>
