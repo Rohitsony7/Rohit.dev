@@ -14,7 +14,38 @@ export const links = {
   twitter: "https://twitter.com/rohit_sony7",
   instagram: "https://www.instagram.com/rohitsoni.ai/",
   resume: "resume.pdf",
+  whatsapp: "https://wa.me/917891938911",
 };
+
+/** A WhatsApp chat link with a first message already typed. */
+export const waLink = (text: string) => `${links.whatsapp}?text=${encodeURIComponent(text)}`;
+
+export type Build = { id: "tickets" | "hotel" | "school"; for: string; name: string; line: string; ask: string };
+
+/** Work in progress. No client names, designs or photos: each mockup is drawn fresh. */
+export const builds: Build[] = [
+  {
+    id: "tickets",
+    for: "For a client in the US",
+    name: "Ticketing and member desk",
+    line: "Tickets, check-in at the door and member records in one place, so a volunteer team can run big events.",
+    ask: "Hi Rohit.dev Studio, I saw the ticketing platform you're building. I'd like to talk about something similar.",
+  },
+  {
+    id: "hotel",
+    for: "For a royal family's fort hotel in Rajasthan",
+    name: "Heritage hotel bookings",
+    line: "Rooms, stays and guest requests handled online, with a site that feels like walking into the fort.",
+    ask: "Hi Rohit.dev Studio, I saw the heritage hotel system you're building. I'd like to talk about one for my property.",
+  },
+  {
+    id: "school",
+    for: "For schools",
+    name: "School intelligence platform",
+    line: "Attendance, fees, results and parent updates together, with clear signals on which students need help early.",
+    ask: "Hi Rohit.dev Studio, I saw the school platform you're building. I'd like to know more.",
+  },
+];
 
 export type Service = {
   id: string;

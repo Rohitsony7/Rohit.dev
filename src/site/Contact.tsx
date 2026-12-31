@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { projectTypes, links } from "../data/studio";
+import { projectTypes, links, waLink } from "../data/studio";
+import { WaIcon } from "./Sections";
 import { resumeData } from "../data/resume";
 import { Magnetic } from "./Magnetic";
 import { Kinetic, Label } from "./Kinetic";
@@ -66,6 +67,10 @@ export function Contact() {
             <div>
               <dt>Phone</dt>
               <dd><a className="link" href={phoneHref}>{resumeData.phone.replace(/\./g, " ")}</a></dd>
+            </div>
+            <div>
+              <dt>WhatsApp</dt>
+              <dd><a className="link link--wa" href={waLink("Hi Rohit.dev Studio, I'd like to talk about a project.")} target="_blank" rel="noopener noreferrer"><WaIcon /> Chat with us</a></dd>
             </div>
             <div>
               <dt>Based in</dt>

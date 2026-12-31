@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { gsap, prefersReducedMotion } from "../lib/motion";
 import { resumeData, totalExperience } from "../data/resume";
-import { links, process, services, studio } from "../data/studio";
+import { builds, links, process, services, studio, waLink, type Build } from "../data/studio";
 import { Label } from "./Kinetic";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -119,7 +119,7 @@ export function Work() {
             <span>Built, shipped</span>
             <span>and running.</span>
           </h2>
-          <p className="sec-head__text">Client case studies go up here once each client is happy for them to be shown, along with new studio projects as they launch.</p>
+          <p className="sec-head__text">Client case studies go up here once each client is happy for them to be shown, Here is what we are building right now.</p>
         </div>
       </div>
       <div className="wrap">
@@ -138,9 +138,122 @@ export function Work() {
           </div>
           <Voice />
         </article>
-
+        <InTheWorks />
       </div>
     </section>
+  );
+}
+
+/* ---------- In the works: three builds, each with a drawn preview ---------- */
+function InTheWorks() {
+  return (
+    <div className="works">
+      <div className="works__head">
+        <h3 className="works__title">( In the works )</h3>
+        <p className="works__note">Previews are sketches. Ask us for a closer look.</p>
+      </div>
+      <ul className="works__grid">
+        {builds.map((b, i) => (
+          <li key={b.id} className="build">
+            <div className={`build__shot build__shot--${b.id}`} aria-hidden="true">
+              <Shot id={b.id} />
+              <span className="build__badge">
+                <i /> Building now
+              </span>
+            </div>
+            <p className="build__for">
+              <span>0{i + 1}</span> {b.for}
+            </p>
+            <h4 className="build__name">{b.name}</h4>
+            <p className="build__line">{b.line}</p>
+            <a className="build__wa" href={waLink(b.ask)} target="_blank" rel="noopener noreferrer">
+              <WaIcon /> Ask about this on WhatsApp <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function WaIcon() {
+  return (
+    <svg className="wa-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" />
+    </svg>
+  );
+}
+
+/* Fresh, made-up previews. Nothing here comes from a client's real design. */
+function Shot({ id }: { id: Build["id"] }) {
+  if (id === "tickets")
+    return (
+      <svg viewBox="0 0 320 220" className="shot">
+        <rect x="18" y="20" width="284" height="200" rx="14" className="s-card" />
+        <rect x="18" y="20" width="284" height="26" rx="14" className="s-bar" />
+        <circle cx="34" cy="33" r="3.5" className="s-dim" /><circle cx="46" cy="33" r="3.5" className="s-dim" /><circle cx="58" cy="33" r="3.5" className="s-dim" />
+        {[0, 1, 2, 3, 4].map((r) => (
+          <g key={r} transform={`translate(34 ${62 + r * 26})`}>
+            <rect width="16" height="16" rx="5" className={r === 1 ? "s-acc" : "s-dim"} />
+            <rect x="24" y="3" width={70 - r * 6} height="5" rx="2.5" className="s-ink" />
+            <rect x="24" y="11" width="46" height="4" rx="2" className="s-dim" />
+          </g>
+        ))}
+        <g transform="translate(150 58) rotate(-6)" className="s-float">
+          <rect width="150" height="96" rx="12" className="s-ticket" />
+          <rect width="44" height="96" rx="12" className="s-acc" />
+          <rect x="32" width="12" height="96" className="s-acc" />
+          <line x1="44" y1="8" x2="44" y2="88" className="s-perf" />
+          {Array.from({ length: 25 }).map((_, k) => ((k * 7 + 3) % 5 < 3 ? <rect key={k} x={60 + (k % 5) * 9} y={18 + Math.floor(k / 5) * 9} width="7" height="7" rx="1.5" className="s-ink" /> : null))}
+          <rect x="112" y="20" width="28" height="5" rx="2.5" className="s-ink" />
+          <rect x="112" y="30" width="20" height="4" rx="2" className="s-dim" />
+          <rect x="112" y="64" width="28" height="14" rx="7" className="s-ink" />
+          <rect x="12" y="38" width="20" height="20" rx="10" className="s-on" />
+        </g>
+      </svg>
+    );
+  if (id === "hotel")
+    return (
+      <svg viewBox="0 0 320 220" className="shot">
+        <path d="M26 220V96a64 64 0 0 1 128 0v124Z" className="s-ink" />
+        <circle cx="112" cy="104" r="16" className="s-acc" />
+        <path d="M26 200v-46h14v-10h10v10h14v-18h12v-12l10-10 10 10v12h12v18h14v-10h10v10h12v46Z" className="s-fort" />
+        <g transform="translate(170 40)">
+          <rect width="132" height="150" rx="14" className="s-card" />
+          <rect x="14" y="14" width="60" height="6" rx="3" className="s-ink" />
+          {Array.from({ length: 28 }).map((_, k) => {
+            const c = k % 7, r = Math.floor(k / 7), inRange = k >= 9 && k <= 12;
+            return <rect key={k} x={14 + c * 15.5} y={34 + r * 18} width="12" height="12" rx="6" className={inRange ? "s-acc" : "s-dim"} />;
+          })}
+          <rect x="14" y="114" width="104" height="22" rx="11" className="s-ink" />
+          <rect x="50" y="122" width="32" height="6" rx="3" className="s-on-ink" />
+        </g>
+      </svg>
+    );
+  return (
+    <svg viewBox="0 0 320 220" className="shot">
+      <rect x="18" y="20" width="284" height="200" rx="14" className="s-card" />
+      <rect x="34" y="38" width="90" height="7" rx="3.5" className="s-ink" />
+      <g transform="translate(34 62)">
+        {[38, 52, 30, 64, 46, 70, 58].map((h, k) => (
+          <rect key={k} x={k * 20} y={80 - h} width="12" height={h} rx="4" className={k === 5 ? "s-acc" : "s-dim"} />
+        ))}
+        <rect y="88" width="132" height="2" rx="1" className="s-dim" />
+      </g>
+      <g transform="translate(236 102)">
+        <circle r="34" className="s-ring" />
+        <circle r="34" className="s-ring-acc" pathLength="100" strokeDasharray="72 100" transform="rotate(-90)" />
+        <rect x="-14" y="-4" width="28" height="8" rx="4" className="s-ink" />
+      </g>
+      {[0, 1].map((r) => (
+        <g key={r} transform={`translate(34 ${168 + r * 22})`}>
+          <circle cx="7" cy="7" r="7" className={r ? "s-dim" : "s-acc"} />
+          <rect x="22" y="2" width="80" height="5" rx="2.5" className="s-ink" />
+          <rect x="22" y="10" width="50" height="4" rx="2" className="s-dim" />
+          <rect x="210" y="2" width="44" height="10" rx="5" className={r ? "s-dim" : "s-acc"} />
+        </g>
+      ))}
+    </svg>
   );
 }
 
