@@ -6,6 +6,20 @@ import "@fontsource-variable/instrument-sans/wdth.css";
 import "./hero.css";
 import { Stack } from "../three/Stack";
 import { services, studio } from "../data/studio";
+import { slabs } from "../data/looks";
+
+// Preview other accents with ?accent=violet | emerald | magenta | lime
+const ACCENTS: Record<string, { ui: string; on: string; slab: string }> = {
+  cobalt: { ui: "#2f55ff", on: "#ffffff", slab: "#1233ff" },
+  violet: { ui: "#6b3cff", on: "#ffffff", slab: "#5326ff" },
+  emerald: { ui: "#0b8a5c", on: "#ffffff", slab: "#077a50" },
+  magenta: { ui: "#ff2d8a", on: "#ffffff", slab: "#ff1478" },
+  lime: { ui: "#c6f432", on: "#121214", slab: "#b6ea14" },
+};
+const accent = ACCENTS[new URLSearchParams(location.search).get("accent") ?? ""] ?? ACCENTS.cobalt;
+document.documentElement.style.setProperty("--accent", accent.ui);
+document.documentElement.style.setProperty("--on-accent", accent.on);
+slabs.paper[0].color = accent.slab;
 
 const LINES = ["We build what", "your business", "runs on"];
 
