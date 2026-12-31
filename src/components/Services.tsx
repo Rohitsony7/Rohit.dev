@@ -89,7 +89,7 @@ export function Services() {
           Services
         </h2>
         <p className="head__aside">
-          One person from design to launch to the years after it, so nothing gets lost between agencies.
+          One studio from design to launch to the years after it, so nothing gets lost between agencies.
         </p>
       </header>
       <div className="svc">

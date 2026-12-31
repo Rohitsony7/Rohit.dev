@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { gsap, prefersReducedMotion, scrollToId } from "../lib/motion";
 import { resumeData, totalExperience } from "../data/resume";
-import { links, process } from "../data/studio";
+import { links, process, studio } from "../data/studio";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -10,7 +10,7 @@ const ease = [0.16, 1, 0.3, 1] as const;
 
 export function Statement() {
   const ref = useRef<HTMLElement>(null);
-  const text = `${resumeData.bio} ${resumeData.aiInterest} Through the studio I take on a few projects at a time and carry each one from the first sketch to launch, then keep it running.`;
+  const text = `${studio.name} designs, builds and runs websites and software for businesses worldwide: 3D sites people remember, SaaS products customers pay for, and the hosting, security and care that keep them running. We take on a few projects at a time and carry each one from the first sketch to launch, then stay on to look after it.`;
   useEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
@@ -31,7 +31,7 @@ export function Statement() {
   return (
     <section ref={ref} id="about" className="statement wrap" aria-labelledby="about-title">
       <h2 id="about-title" className="kicker">
-        About
+        The studio
       </h2>
       <p className="statement__text">
         {text.split(" ").map((w, i) => (
@@ -42,12 +42,12 @@ export function Statement() {
       </p>
       <dl className="figures">
         <div>
-          <dt>Experience</dt>
-          <dd>{totalExperience}</dd>
+          <dt>Services</dt>
+          <dd>5</dd>
         </div>
         <div>
-          <dt>Roles</dt>
-          <dd>{resumeData.experience.length}</dd>
+          <dt>Founded by</dt>
+          <dd>{studio.founder}</dd>
         </div>
         <div>
           <dt>Based in</dt>
@@ -68,13 +68,25 @@ export function Experience() {
   const [open, setOpen] = useState<number | null>(resumeData.experience[0].id);
   const reduce = useReducedMotion();
   return (
-    <section id="experience" className="section wrap" aria-labelledby="exp-title">
+    <section id="founder" className="section wrap" aria-labelledby="exp-title">
       <header className="head">
         <h2 id="exp-title" className="title">
-          Experience
+          Founder
         </h2>
-        <p className="head__aside">Building for the web since 2019.</p>
+        <p className="head__aside">{studio.founder} leads every project. Building for the web since 2019.</p>
       </header>
+      <div className="founder">
+        <div className="founder__id">
+          <p className="founder__name">{resumeData.name}</p>
+          <p className="founder__role">{resumeData.title}, {totalExperience} of experience</p>
+          <p className="founder__links">
+            <a className="link" href={links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a className="link" href={links.resume} target="_blank" rel="noopener">Résumé (PDF)</a>
+          </p>
+        </div>
+        <p className="founder__bio">{resumeData.bio} {resumeData.aiInterest}</p>
+      </div>
+      <h3 className="founder__sub">Experience</h3>
       <ul className="roles">
         {resumeData.experience.map((r) => {
           const isOpen = open === r.id;
@@ -361,15 +373,15 @@ export function Footer() {
           Back to top
         </a>
       </div>
-      <p className="footer__mark" aria-label={resumeData.name}>
-        {resumeData.name.split("").map((c, i) => (
+      <p className="footer__mark" aria-label={studio.name}>
+        {studio.name.replace(/\s*Studio$/, "").split("").map((c, i) => (
           <span className="char" key={i} aria-hidden="true">
             {c === " " ? "\u00a0" : c}
           </span>
         ))}
       </p>
       <div className="wrap footer__base">
-        <span>© {year} Rohit Soni Studio. Made in India.</span>
+        <span>© {year} {studio.name}. Made in India.</span>
         <span>
           Designed and built by{" "}
           <a href={links.linkedin} target="_blank" rel="noopener noreferrer">

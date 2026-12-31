@@ -37,8 +37,8 @@ export function Contact() {
     const email = clean(String(d.get("email") ?? ""), LIMITS.email);
     const budget = clean(String(d.get("budget") ?? ""), LIMITS.budget);
     const message = clean(String(d.get("message") ?? ""), LIMITS.message);
-    if (!name) return setError("Add your name so I know who's writing.");
-    if (!EMAIL_RE.test(email)) return setError("Add an email address I can reply to.");
+    if (!name) return setError("Add your name so we know who's writing.");
+    if (!EMAIL_RE.test(email)) return setError("Add an email address we can reply to.");
     if (message.length < 10) return setError("Add a line or two about the project.");
     setError(null);
     const subject = `New project: ${types.length ? types.join(", ") : "General enquiry"} (${name})`;
@@ -55,7 +55,7 @@ export function Contact() {
             Start a project
           </h2>
           <p className="contact__text">
-            Tell me what you're building and when you'd like it live. I'll reply with questions or a time to talk.
+            Tell us what you're building and when you'd like it live. We'll reply with questions or a time to talk.
           </p>
           <dl className="contact__list">
             <div>

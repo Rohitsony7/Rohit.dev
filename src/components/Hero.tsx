@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, isLowPower, prefersReducedMotion, scrollToId } from "../lib/motion";
-import { services as layers } from "../data/studio";
+import { services as layers, studio } from "../data/studio";
 import { resumeData } from "../data/resume";
 import { Magnetic } from "./Magnetic";
 
@@ -56,13 +56,14 @@ export function Hero({ onReady }: { onReady: () => void }) {
             const open = range(p, 0.18, 0.55);
             s.setExplode(open);
             s.setTurn(open * 0.55);
-            s.setShift(wide() ? gsap.utils.interpolate(1.25, -2.2, open) : 0);
+            s.setShift(wide() ? gsap.utils.interpolate(1.55, -2.2, open) : 0);
             const idx = p < 0.36 ? -1 : Math.min(layers.length - 1, Math.floor((p - 0.36) / 0.11));
             setActive(idx);
             host.style.setProperty("--open", open.toFixed(3));
           },
         });
         cleanups.push(() => st.kill());
+        s.setShift(wide() ? gsap.utils.interpolate(1.55, -2.2, range(st.progress, 0.18, 0.55)) : 0);
 
         const onResize = () => {
           s.resize();
@@ -125,7 +126,7 @@ export function Hero({ onReady }: { onReady: () => void }) {
     return () => ctx.revert();
   }, []);
 
-  const name = resumeData.name.split(" ");
+  const name = studio.name.split(" ");
 
   return (
     <section ref={section} id="top" className="stage" aria-label="Introduction">
@@ -142,7 +143,7 @@ export function Hero({ onReady }: { onReady: () => void }) {
         </div>
 
         <div className="intro">
-          <h1 className="intro__name" aria-label={resumeData.name}>
+          <h1 className="intro__name" aria-label={studio.name}>
             {name.map((word) => (
               <span className="word" key={word} aria-hidden="true">
                 {word.split("").map((c, i) => (
@@ -155,8 +156,7 @@ export function Hero({ onReady }: { onReady: () => void }) {
           </h1>
           <div className="intro__foot">
             <p className="intro__line">
-              Lead software engineer and one-person studio from India. I design, build and look after websites and
-              software for clients worldwide.
+              A studio from India that designs, builds and runs websites and software for businesses worldwide.
             </p>
             <div className="intro__actions">
               <Magnetic>
@@ -170,12 +170,12 @@ export function Hero({ onReady }: { onReady: () => void }) {
             </div>
           </div>
           <p className="intro__meta">
-            {resumeData.title}, {resumeData.location}
+            Founded by {studio.founder} in {resumeData.location}
           </p>
         </div>
 
         <div className="layers">
-          <h2 className="layers__title">Five services, one person.</h2>
+          <h2 className="layers__title">Five services, one studio.</h2>
           <ol className="layers__list">
             {layers.map((l, i) => (
               <li key={l.name} className={active === i ? "is-on" : ""}>

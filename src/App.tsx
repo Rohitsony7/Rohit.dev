@@ -27,9 +27,9 @@ export default function App() {
         <Services />
         <Statement />
         <Work />
+        <Process />
         <Experience />
         <Toolkit />
-        <Process />
         <Contact />
       </main>
       <Footer />

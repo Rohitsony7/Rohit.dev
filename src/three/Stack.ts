@@ -1,3 +1,4 @@
+import { currentLook, slabs } from "../data/looks";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -158,11 +159,15 @@ export class Stack {
     this.group.rotation.y = -0.35 + this.now.turn + this.pointerNow.x * 0.25 + idle;
     this.group.rotation.x = this.pointerNow.y * -0.08;
     this.group.position.x = this.now.shift;
+    // When pushed right of the title, also move back so it rises clear of the hero copy.
+    const lift = Math.max(0, this.now.shift) * 0.9;
+    this.group.position.z = -lift;
     this.group.position.y = still ? 0 : Math.sin(t * 0.8) * 0.05;
     const sm = this.shadow.material as THREE.MeshBasicMaterial;
     sm.opacity = 0.32 * (1 - ease * 0.7);
     this.shadow.position.y = -0.27 * 2 - 0.45 - ease * 1.6;
     this.shadow.position.x = this.now.shift;
+    this.shadow.position.z = -lift;
     // Step back a little as the stack opens so every layer stays in frame.
     const back = 1 + ease * 0.3;
     this.camera.position.set(7.2 * back, 5.4 * back - ease * 0.6, 8.4 * back);
@@ -218,6 +223,19 @@ export class Stack {
       new THREE.MeshPhysicalMaterial({ color: "#151515", metalness: 0.4, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.2 }), // security checks: satin black
       new THREE.MeshPhysicalMaterial({ color: "#f4f4f2", metalness: 0, roughness: 0.5, clearcoat: 1, clearcoatRoughness: 0.15 }), // monthly care: ceramic
     ];
+    const look = currentLook();
+    if (look !== "mono") {
+      slabs[look].forEach((x, i) => {
+        materials[i] = new THREE.MeshPhysicalMaterial({
+          color: x.color,
+          metalness: x.metalness,
+          roughness: x.roughness,
+          clearcoat: x.clearcoat ?? 0,
+          clearcoatRoughness: 0.12,
+        });
+      });
+      glass.dispose();
+    }
     materials.forEach((m, i) => {
       this.disposables.push(m);
       const mesh = new THREE.Mesh(geo, m);

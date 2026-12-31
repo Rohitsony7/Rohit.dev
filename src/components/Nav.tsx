@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { scrollToId } from "../lib/motion";
-import { links } from "../data/studio";
+import { links, studio } from "../data/studio";
 
 const items = [
   { id: "services", label: "Services" },
   { id: "work", label: "Work" },
-  { id: "experience", label: "Experience" },
-  { id: "about", label: "About" },
+  { id: "about", label: "Studio" },
+  { id: "founder", label: "Founder" },
 ];
 
 export function Nav() {
@@ -37,7 +37,7 @@ export function Nav() {
   return (
     <header className={`nav ${solid ? "nav--solid" : ""} ${open ? "nav--open" : ""}`}>
       <a href="#top" className="nav__mark" onClick={go("top")}>
-        Rohit Soni <span>Studio</span>
+        {studio.name.replace(/\s*Studio$/, "")} <span>Studio</span>
       </a>
       <nav className="nav__links" aria-label="Main">
         {items.map((l) => (

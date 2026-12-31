@@ -1,6 +1,12 @@
 // Studio copy. Personal details, experience and skills live in resume.ts,
 // carried over unchanged from the previous Rohit.dev.
 
+/** Studio name, used across the site. */
+export const studio = {
+  name: "Rohit.dev Studio",
+  founder: "Rohit Soni",
+};
+
 export const links = {
   email: "rsony.721@gmail.com",
   linkedin: "https://www.linkedin.com/in/rohitsony7/",
@@ -83,7 +89,7 @@ export const services: Service[] = [
     id: "care",
     name: "Monthly care",
     chip: "Monthly care",
-    line: "One person who knows your site and keeps it updated, fast and safe, month after month.",
+    line: "We keep your site updated, fast and safe, month after month, and we already know how it's built.",
     forWho: "Businesses that want the site looked after without hiring a team.",
     includes: [
       "Updates, uptime watch and backups",
