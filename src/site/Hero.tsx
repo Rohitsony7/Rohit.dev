@@ -96,15 +96,27 @@ function Toy({ onReady }: { onReady: () => void }) {
           base = turn;
           moved = 0;
         };
+        let px = -1;
+        let py = -1;
+        // Light up the layer under the pointer, and its label.
+        const hover = () => {
+          if (!open || drag || px < 0) return;
+          const r = canvas.getBoundingClientRect();
+          const inside = px >= r.left && px <= r.right && py >= r.top && py <= r.bottom;
+          const under = document.elementFromPoint(px, py);
+          if (under && under.closest(".layer")) return; // the label handles its own hover
+          const i = inside && under === canvas ? s.pick(px - r.left, py - r.top) : -1;
+          setHot(i);
+          canvas.style.cursor = i >= 0 ? "pointer" : "";
+        };
+        const onScroll = () => hover();
         const move = (e: PointerEvent) => {
+          px = e.clientX;
+          py = e.clientY;
           const r = canvas.getBoundingClientRect();
           const c = (v: number) => Math.max(-1, Math.min(1, v));
           s.setPointer(c(((e.clientX - r.left) / r.width) * 2 - 1), c(((e.clientY - r.top) / r.height) * 2 - 1));
-          if (open && !drag && e.target === canvas) {
-            const i = s.pick(e.clientX - r.left, e.clientY - r.top);
-            setHot(i);
-            canvas.style.cursor = i >= 0 ? "pointer" : "";
-          }
+          hover();
           if (!drag) return;
           moved = Math.max(moved, Math.abs(e.clientX - sx));
           turn = base + (e.clientX - sx) / 160;
@@ -132,6 +144,7 @@ function Toy({ onReady }: { onReady: () => void }) {
         const vis = () => (document.hidden ? s.stop() : s.start());
         canvas.addEventListener("pointerdown", down);
         window.addEventListener("pointermove", move, { passive: true });
+        window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("pointerup", up);
         canvas.addEventListener("keydown", key);
         window.addEventListener("accent-change", recolour);
@@ -147,6 +160,7 @@ function Toy({ onReady }: { onReady: () => void }) {
           ro.disconnect();
           canvas.removeEventListener("pointerdown", down);
           window.removeEventListener("pointermove", move);
+          window.removeEventListener("scroll", onScroll);
           window.removeEventListener("pointerup", up);
           canvas.removeEventListener("keydown", key);
           window.removeEventListener("accent-change", recolour);
@@ -202,7 +216,7 @@ function Toy({ onReady }: { onReady: () => void }) {
                   <button
                     ref={(el) => (labelRefs.current[i] = el)}
                     type="button"
-                    className={`layer${hot === i ? " is-hot" : ""}${i === 0 ? " is-top" : ""}`}
+                    className={`layer${hot === i ? " is-hot" : ""}`}
                     onPointerEnter={() => setHot(i)}
                     onPointerLeave={() => setHot(-1)}
                     onFocus={() => setHot(i)}
