@@ -1,28 +1,44 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Routes, Route } from "react-router-dom";
-import { ThemeProvider } from "./components/theme-provider";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
+import { useCallback, useEffect, useState } from "react";
+import { Nav } from "./components/Nav";
+import { Hero } from "./components/Hero";
+import { About, Footer, Intro, Process, Services, Work } from "./components/Sections";
+import { Contact } from "./components/Contact";
+import { ScrollTrigger, startSmoothScroll } from "./lib/motion";
 
-const queryClient = new QueryClient();
+export default function App() {
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <ThemeProvider defaultTheme="dark">
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </TooltipProvider>
-    </ThemeProvider>
-  </QueryClientProvider>
-);
+  useEffect(() => {
+    startSmoothScroll();
+    // Never keep the curtain up for long, even if 3D is slow to start.
+    const fallback = window.setTimeout(() => setReady(true), 2500);
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts?.ready.then(refresh);
+    return () => window.clearTimeout(fallback);
+  }, []);
 
-export default App;
+  useEffect(() => {
+    document.documentElement.classList.toggle("is-ready", ready);
+  }, [ready]);
+
+  return (
+    <>
+      <a className="skip" href="#main">Skip to content</a>
+      <div className="curtain" aria-hidden="true">
+        <span className="curtain__mark">Rohit Soni Studio</span>
+      </div>
+      <Nav />
+      <main id="main">
+        <Hero onReady={onReady} />
+        <Intro />
+        <Services />
+        <Work />
+        <Process />
+        <About />
+        <Contact />
+      </main>
+      <Footer />
+    </>
+  );
+}

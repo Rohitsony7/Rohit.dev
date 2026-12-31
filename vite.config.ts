@@ -1,41 +1,48 @@
-
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
-import path from "path";
-import { componentTagger } from "lovable-tagger";
+import react from "@vitejs/plugin-react";
+import type { Plugin } from "vite";
 
-// https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
-  base: "/Rohit.dev/",
-  server: {
-    host: "::",
-    port: 8080,
-  },
-  plugins: [react(), mode === "development" && componentTagger()].filter(
-    Boolean
-  ),
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
+// GitHub Pages can't send security headers, so the production build carries
+// a Content-Security-Policy meta tag. Dev is left alone so hot reload works.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "upgrade-insecure-requests",
+].join("; ");
+
+function securityMeta(): Plugin {
+  return {
+    name: "security-meta",
+    apply: "build",
+    transformIndexHtml(html) {
+      return html.replace(
+        '<meta charset="UTF-8" />',
+        `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`,
+      );
     },
-  },
+  };
+}
+
+// Served from https://rohitsony7.github.io/Rohit.dev/ (gh-pages branch).
+export default defineConfig({
+  base: "/Rohit.dev/",
+  plugins: [react(), securityMeta()],
+  server: { port: 8080 },
   build: {
-    // Add a timeout setting to avoid long build processes
-    chunkSizeWarningLimit: 1000,
+    target: "es2020",
+    chunkSizeWarningLimit: 800,
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          // Create separate chunks for node_modules to improve performance
-          if (id.includes('node_modules')) {
-            return 'vendor';
-          }
-        }
-      }
-    }
+        manualChunks: { three: ["three"], motion: ["gsap", "lenis"] },
+      },
+    },
   },
-  // Add environment variables to control Puppeteer
-  define: {
-    'process.env.PUPPETEER_SKIP_DOWNLOAD': JSON.stringify('true'),
-    'process.env.PUPPETEER_SKIP_CHROMIUM_DOWNLOAD': JSON.stringify('true'),
-  }
-}));
+});
