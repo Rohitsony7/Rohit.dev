@@ -72,9 +72,13 @@ function Toy({ onReady }: { onReady: () => void }) {
         document.addEventListener("visibilitychange", vis);
         const onResize = () => s.resize();
         window.addEventListener("resize", onResize);
+        // The canvas settles its size after fonts and layout load; follow it so the picture never stretches.
+        const ro = new ResizeObserver(onResize);
+        ro.observe(canvas);
         io.observe(canvas);
         cleanup = () => {
           io.disconnect();
+          ro.disconnect();
           canvas.removeEventListener("pointerdown", down);
           window.removeEventListener("pointermove", move);
           window.removeEventListener("pointerup", up);
