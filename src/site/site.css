@@ -216,19 +216,6 @@ img, svg, canvas { display: block; }
 .voice i { width: 6px; height: 100%; border-radius: 6px; background: var(--accent); transform: scaleY(0.2); animation: talk 1.2s var(--ease) 8 alternate; }
 @keyframes talk { to { transform: scaleY(1); } }
 
-.repos { margin-top: clamp(50px, 8vh, 90px); }
-.repos__head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 16px; border-bottom: 1px solid var(--ink); }
-.repos__head .link { font: 500 13px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
-.repos__note { color: var(--ink-2); }
-.repos__list { list-style: none; margin: 0; padding: 0; }
-.repos__list > li { position: relative; border-bottom: 1px solid var(--line); }
-.repo { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) 120px 30px; gap: 20px; align-items: baseline; padding: 22px 0; transition: transform var(--slow) var(--ease), color var(--fast); }
-.repo__name { font: 560 clamp(20px, 1.6vw, 26px)/1.1 var(--display); font-stretch: 108%; text-transform: uppercase; letter-spacing: -0.015em; }
-.repo__desc { color: var(--ink-2); font-size: 15.5px; }
-.repo__lang { font: 500 12px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); text-align: right; }
-.repo__arrow { color: var(--accent-ink); text-align: right; }
-.repo__live { position: absolute; right: 50px; bottom: 6px; font: 500 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-ink); }
-@media (hover: hover) { .repo:hover { transform: translateX(10px); } .repo:hover .repo__name { color: var(--accent-ink); } }
 
 /* ---------- figures ---------- */
 
@@ -351,10 +338,6 @@ img, svg, canvas { display: block; }
   .sec-head .label { padding-top: 0; }
   .feature { grid-template-columns: 1fr; }
   .voice { height: 120px; }
-  .repo { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; }
-  .repo__desc { grid-column: 1 / -1; grid-row: 2; }
-  .repo__lang { display: none; }
-  .repo__live { right: 0; }
   .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fig:nth-child(3) { padding-left: 0; border-left: 0; }
   .fig:nth-child(n + 3) { margin-top: 26px; border-top: 1px solid var(--rule); }

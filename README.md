@@ -28,6 +28,5 @@ npm run deploy     # publish dist/ to the gh-pages branch
 ## Notes
 - The contact form has no backend. It opens the visitor's mail app with the details filled in, so no keys live in this repo.
 - The production build adds a Content-Security-Policy meta tag (see `vite.config.ts`), since GitHub Pages can't send headers.
-- GitHub projects load live from the public GitHub API in the visitor's browser.
 - Client work is added only once each client agrees to it being shown.
 - The previous portfolio is kept on the `gh-pages-old-site` branch (built files) and in `main`.

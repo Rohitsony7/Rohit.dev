@@ -98,30 +98,6 @@ export function Figures() {
 
 /* ---------- Work: Laddu, then live GitHub projects ---------- */
 
-type Repo = { id: number; name: string; description: string | null; html_url: string; homepage: string | null; stargazers_count: number; language: string | null };
-
-function useRepos() {
-  const [state, setState] = useState<{ status: "loading" | "ok" | "error"; repos: Repo[] }>({ status: "loading", repos: [] });
-  useEffect(() => {
-    let alive = true;
-    fetch("https://api.github.com/users/Rohitsony7/repos?sort=updated&per_page=12", { headers: { Accept: "application/vnd.github+json" } })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((data: Repo[]) => {
-        if (!alive) return;
-        // Same filter as the previous site: leave out practice and clone repos.
-        const repos = data.filter((r) => !r.name.includes("leetcode") && !r.name.includes("clone")).sort((a, b) => b.stargazers_count - a.stargazers_count);
-        setState({ status: "ok", repos });
-      })
-      .catch(() => alive && setState({ status: "error", repos: [] }));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return state;
-}
-
-const safeUrl = (u: string | null) => (u && /^https:\/\//.test(u) ? u : null);
-
 function Voice() {
   return (
     <div className="voice" aria-hidden="true">
@@ -133,7 +109,6 @@ function Voice() {
 }
 
 export function Work() {
-  const { status, repos } = useRepos();
   const sp = resumeData.sideProject;
   return (
     <section id="work" className="section" aria-labelledby="work-title">
@@ -144,7 +119,7 @@ export function Work() {
             <span>Built, shipped</span>
             <span>and running.</span>
           </h2>
-          <p className="sec-head__text">Client case studies go up here once each client is happy for them to be shown. Meanwhile, here is what we build in the open.</p>
+          <p className="sec-head__text">Client case studies go up here once each client is happy for them to be shown, along with new studio projects as they launch.</p>
         </div>
       </div>
       <div className="wrap">
@@ -164,43 +139,6 @@ export function Work() {
           <Voice />
         </article>
 
-        <div className="repos">
-          <div className="repos__head">
-            <h3 className="label">( On GitHub )</h3>
-            <a className="link" href={links.github} target="_blank" rel="noopener noreferrer">
-              All projects ↗
-            </a>
-          </div>
-          {status === "loading" && <p className="repos__note">Loading projects from GitHub…</p>}
-          {status === "error" && (
-            <p className="repos__note">
-              GitHub didn't answer just now.{" "}
-              <a className="link" href={links.github} target="_blank" rel="noopener noreferrer">
-                Open the projects on GitHub
-              </a>
-              .
-            </p>
-          )}
-          {status === "ok" && (
-            <ul className="repos__list">
-              {repos.map((r) => (
-                <li key={r.id}>
-                  <a href={r.html_url} target="_blank" rel="noopener noreferrer" className="repo">
-                    <span className="repo__name">{r.name.replace(/[-_]/g, " ")}</span>
-                    <span className="repo__desc">{r.description || "No description yet."}</span>
-                    <span className="repo__lang">{r.language || "Mixed"}</span>
-                    <span className="repo__arrow" aria-hidden="true">↗</span>
-                  </a>
-                  {safeUrl(r.homepage) && (
-                    <a className="repo__live" href={safeUrl(r.homepage)!} target="_blank" rel="noopener noreferrer">
-                      Live site
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
       </div>
     </section>
   );
