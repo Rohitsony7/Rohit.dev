@@ -288,8 +288,16 @@ img, svg, canvas { display: block; }
 /* ---------- founder ---------- */
 
 .founder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: clamp(28px, 5vw, 90px); align-items: start; }
-.founder__card { position: sticky; top: 96px; padding: 26px; border: 1px solid var(--rule); border-radius: 26px; }
-.founder__avatar { display: grid; place-items: center; width: 84px; height: 84px; margin-bottom: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 700 24px/1 var(--display); font-stretch: 112%; }
+.founder__card { position: sticky; top: 96px; padding: 10px; border: 1px solid var(--rule); border-radius: 26px; }
+.founder__body { padding: 18px 16px 16px; }
+.founder__photo { position: relative; margin: 0; overflow: hidden; border-radius: 18px; background: var(--paper-2); aspect-ratio: 4 / 5; max-height: 56vh; width: 100%; }
+.founder__photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transform: scale(1.02); transition: transform 900ms var(--ease), filter 900ms var(--ease); filter: contrast(1.04); }
+.founder__photo::after { content: ""; position: absolute; inset: 0; background: var(--accent); mix-blend-mode: multiply; opacity: 0; transition: opacity 700ms var(--ease); pointer-events: none; }
+.founder__tag { position: absolute; left: 12px; bottom: 12px; padding: 7px 11px; border-radius: 999px; background: var(--paper); font: 500 10.5px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }
+@media (hover: hover) {
+  .founder__card:hover .founder__photo img { transform: scale(1.05); }
+  .founder__card:hover .founder__photo::after { opacity: 0.32; }
+}
 .founder__name { margin: 0; font: 560 clamp(30px, 2.6vw, 42px)/1 var(--display); font-stretch: 108%; text-transform: uppercase; letter-spacing: -0.03em; }
 .founder__role { margin: 8px 0 0; color: var(--ink-2); font-size: 15.5px; }
 .founder__links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
@@ -392,6 +400,7 @@ img, svg, canvas { display: block; }
   .fig:nth-child(n + 3) { margin-top: 26px; border-top: 1px solid var(--rule); }
   .founder { grid-template-columns: 1fr; }
   .founder__card { position: static; }
+  .founder__photo { max-height: none; }
   .contact__grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {

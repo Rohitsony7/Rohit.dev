@@ -257,6 +257,31 @@ function Shot({ id }: { id: Build["id"] }) {
   );
 }
 
+/* ---------- Founder portrait: cropped, cleaned and stripped of metadata before commit ---------- */
+function FounderPhoto() {
+  const base = import.meta.env.BASE_URL + "founder/rohit-soni";
+  const set = (ext: string) => `${base}-480.${ext} 480w, ${base}-800.${ext} 800w`;
+  return (
+    <figure className="founder__photo">
+      <picture>
+        <source type="image/avif" srcSet={set("avif")} sizes="(max-width: 900px) 92vw, 30vw" />
+        <source type="image/webp" srcSet={set("webp")} sizes="(max-width: 900px) 92vw, 30vw" />
+        <img
+          src={`${base}-800.jpg`}
+          srcSet={set("jpg")}
+          sizes="(max-width: 900px) 92vw, 30vw"
+          width={800}
+          height={1000}
+          loading="lazy"
+          decoding="async"
+          alt="Rohit Soni, founder of Rohit.dev Studio, in a black and white portrait wearing glasses and a dark jacket, resting his chin on his hand."
+        />
+      </picture>
+      <figcaption className="founder__tag">Founder</figcaption>
+    </figure>
+  );
+}
+
 /* ---------- Process ---------- */
 
 export function Process() {
@@ -316,7 +341,8 @@ export function Founder() {
 
       <div className="wrap founder">
         <div className="founder__card">
-          <div className="founder__avatar" aria-hidden="true">RS</div>
+          <FounderPhoto />
+          <div className="founder__body">
           <p className="founder__name">{resumeData.name}</p>
           <p className="founder__role">
             {resumeData.title}, {resumeData.location}
@@ -329,6 +355,7 @@ export function Founder() {
             <a className="btn btn--line btn--sm" href={links.resume} target="_blank" rel="noopener">
               Résumé (PDF)
             </a>
+          </div>
           </div>
         </div>
         <div className="founder__main">
