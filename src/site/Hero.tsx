@@ -199,7 +199,7 @@ function Toy({ onReady }: { onReady: () => void }) {
       )}
       <AnimatePresence>
         {open && (
-          <motion.div className="layers" key="layers" initial="hide" animate="show" exit="hide" variants={{ show: { transition: { staggerChildren: reduce ? 0 : 0.09, delayChildren: reduce ? 0 : 0.25 } }, hide: { transition: { staggerChildren: reduce ? 0 : 0.04, staggerDirection: -1 } } }}>
+          <motion.div className={`layers${hot >= 0 ? " has-hot" : ""}`} key="layers" initial="hide" animate="show" exit="hide" variants={{ show: { transition: { staggerChildren: reduce ? 0 : 0.09, delayChildren: reduce ? 0 : 0.25 } }, hide: { transition: { staggerChildren: reduce ? 0 : 0.04, staggerDirection: -1 } } }}>
             <svg className="layers__lines" aria-hidden="true">
               {services.map((sv, i) => (
                 <motion.path
