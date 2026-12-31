@@ -3,12 +3,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { projectTypes, links } from "../data/studio";
 import { resumeData } from "../data/resume";
 import { Magnetic } from "./Magnetic";
+import { Kinetic, Label } from "./Kinetic";
 
 /**
  * No backend: the form writes an email in the visitor's own mail app.
  * Nothing is stored or sent from this site, so there are no keys to leak.
  */
-const LIMITS = { name: 80, email: 120, budget: 60, message: 1500 };
+export const LIMITS = { name: 80, email: 120, budget: 60, message: 1500 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const clean = (v: string, max: number) =>
   v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, max);
@@ -51,9 +52,9 @@ export function Contact() {
     <section id="contact" className="contact" aria-labelledby="contact-title">
       <div className="wrap contact__grid">
         <div className="contact__lead">
-          <h2 id="contact-title" className="contact__title">
-            Start a project
-          </h2>
+          <Label n="05">Start a project</Label>
+          <Kinetic as="h2" className="kin--contact" lines={["Let's build", "yours"]} />
+          <span id="contact-title" className="sr-only">Start a project</span>
           <p className="contact__text">
             Tell us what you're building and when you'd like it live. We'll reply with questions or a time to talk.
           </p>
@@ -130,7 +131,7 @@ export function Contact() {
           </AnimatePresence>
           <div className="form__go">
             <Magnetic>
-              <button className="btn btn--paper" type="submit">Write the email</button>
+              <button className="btn btn--accent btn--lg" type="submit">Write the email <span aria-hidden="true">→</span></button>
             </Magnetic>
             <span>Opens your own mail app. Nothing is stored on this site.</span>
           </div>

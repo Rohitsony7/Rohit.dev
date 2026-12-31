@@ -1,10 +1,10 @@
-import { currentLook, slabs } from "../data/looks";
+import { accentNow, paperSlabs } from "../data/accents";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 /**
- * Five services, one person: five slabs (3D websites, SaaS, hosting, security, care)
+ * Five services, one studio: five slabs (3D websites, SaaS, hosting, security, care)
  * in real materials. Scroll pulls them apart like an exploded product drawing.
  * Lit by an environment map so the chrome and glass read on a white page.
  */
@@ -88,6 +88,11 @@ export class Stack {
   /** Horizontal shift of the whole object, in world units. */
   setShift(v: number) {
     this.target.shift = v;
+    this.dirty = true;
+  }
+  /** Recolour the top slab when the visitor switches accent. */
+  setTopColor(hex: string) {
+    (this.slabs[0].material as THREE.MeshPhysicalMaterial).color.set(hex);
     this.dirty = true;
   }
   setPointer(x: number, y: number) {
@@ -204,38 +209,17 @@ export class Stack {
   private buildSlabs() {
     const geo = new RoundedBoxGeometry(3.2, 0.22, 2.2, 5, 0.09);
     this.disposables.push(geo);
-    const glass = this.opts.lowPower
-      ? new THREE.MeshPhysicalMaterial({ color: "#dfe3e6", metalness: 0.2, roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.55 })
-      : new THREE.MeshPhysicalMaterial({
-          color: "#ffffff",
-          metalness: 0,
-          roughness: 0.04,
-          transmission: 1,
-          thickness: 0.6,
-          ior: 1.5,
-          dispersion: 0.6,
-          clearcoat: 1,
-        });
-    const materials = [
-      glass, // 3D websites
-      new THREE.MeshPhysicalMaterial({ color: "#f1f1f1", metalness: 1, roughness: 0.07 }), // SaaS products: chrome
-      new THREE.MeshPhysicalMaterial({ color: "#c4c4c4", metalness: 1, roughness: 0.34 }), // hosting and cloud: brushed aluminium
-      new THREE.MeshPhysicalMaterial({ color: "#151515", metalness: 0.4, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.2 }), // security checks: satin black
-      new THREE.MeshPhysicalMaterial({ color: "#f4f4f2", metalness: 0, roughness: 0.5, clearcoat: 1, clearcoatRoughness: 0.15 }), // monthly care: ceramic
-    ];
-    const look = currentLook();
-    if (look !== "mono") {
-      slabs[look].forEach((x, i) => {
-        materials[i] = new THREE.MeshPhysicalMaterial({
+    // Top slab carries the accent of the visit; the rest stay paper, ink and chrome.
+    const materials = paperSlabs(accentNow().slab).map(
+      (x) =>
+        new THREE.MeshPhysicalMaterial({
           color: x.color,
           metalness: x.metalness,
           roughness: x.roughness,
           clearcoat: x.clearcoat ?? 0,
           clearcoatRoughness: 0.12,
-        });
-      });
-      glass.dispose();
-    }
+        }),
+    );
     materials.forEach((m, i) => {
       this.disposables.push(m);
       const mesh = new THREE.Mesh(geo, m);

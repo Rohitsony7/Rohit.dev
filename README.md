@@ -1,13 +1,14 @@
-# Rohit Soni Studio
+# Rohit.dev Studio
 
 Source for Rohit Soni's studio site: 3D websites, SaaS products, hosting and cloud, security checks and monthly care.
 Hosted on GitHub Pages at https://rohitsony7.github.io/Rohit.dev/ (served from the `gh-pages` branch).
 
 ## Stack
 - Vite, React 18 and TypeScript
-- Three.js for the hero: five rendered slabs (glass, chrome, aluminium, satin black, ceramic), one per service, that open as you scroll
+- Three.js for the hero: five slabs, one per service, that visitors can drag and pull apart
 - GSAP ScrollTrigger and Lenis for scroll, Motion for interactions
-- Instrument Sans (variable width), self-hosted with Fontsource
+- Archivo (variable width, for the moving display type), JetBrains Mono and Instrument Sans, self-hosted with Fontsource
+- One accent colour per visit (violet, emerald, magenta, lime, in turn), picked before first paint by `public/accent.js`; the dot in the menu switches it
 
 ## Work on it
 ```bash
@@ -20,9 +21,9 @@ npm run deploy     # publish dist/ to the gh-pages branch
 ## Where things live
 - `src/data/resume.ts`: experience, education, skills, bio and contact details (carried over from the old portfolio)
 - `src/data/studio.ts`: services, process steps and links
+- `src/data/accents.ts`: the four accents and the hero slab colours
 - `src/three/Stack.ts`: the 3D hero scene
-- `src/components/`: page sections (Hero, Services, Sections, Contact, Nav)
-- `src/styles.css`: design tokens at the top, then one block per section
+- `src/site/`: page sections (Nav, Hero, Services, Sections, Contact, Footer) and `site.css`
 
 ## Notes
 - The contact form has no backend. It opens the visitor's mail app with the details filled in, so no keys live in this repo.
