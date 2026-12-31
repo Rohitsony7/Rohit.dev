@@ -7,7 +7,7 @@ Live at https://rohitsony7.github.io/Rohit.dev/ (served from the `gh-pages` bran
 - Vite, React 18 and TypeScript
 - Three.js for the procedural stepwell in the hero (instanced boxes, no model files)
 - GSAP ScrollTrigger and Lenis for scroll, Motion for interactions
-- Bricolage Grotesque, self-hosted with Fontsource
+- Mona Sans (variable width), self-hosted with Fontsource
 
 ## Work on it
 ```bash

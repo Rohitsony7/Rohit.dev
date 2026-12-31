@@ -16,7 +16,7 @@
   --saffron-soft: #ffd35c;
   --red: #f0482c;      /* vermilion: small marks only (open states, steps) */
 
-  --f-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --f-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
 
   --gutter: clamp(20px, 4vw, 56px);
   --max: 1320px;
@@ -420,13 +420,13 @@ a {
   margin-inline: auto;
 }
 .hero__title {
-  --w: 100;
+  --w: 90;
   margin: 0;
-  font-weight: 620;
-  font-size: clamp(48px, 8.6vw, 140px);
+  font-weight: 640;
+  font-size: clamp(40px, 8.4vw, 136px);
   line-height: 0.92;
   letter-spacing: -0.042em;
-  font-variation-settings: "wdth" var(--w), "opsz" 96;
+  font-variation-settings: "wdth" var(--w);
 }
 .hero__line {
   display: block;
@@ -486,6 +486,7 @@ a {
   .hero__vignette {
     background: linear-gradient(180deg, rgba(16, 20, 42, 0.55) 0%, transparent 25%, rgba(16, 20, 42, 0.35) 50%, rgba(16, 20, 42, 0.92) 100%);
   }
+  .hero__title { font-size: 11vw; }
   .hero__line:nth-child(2) { padding-left: 0.4em; }
   .hero__line:nth-child(3) { padding-left: 0.8em; }
   .hero__line:nth-child(4) { padding-left: 1.2em; }
@@ -525,7 +526,7 @@ a {
   line-height: 0.96;
   letter-spacing: -0.042em;
   font-weight: 620;
-  font-variation-settings: "wdth" 92, "opsz" 96;
+  font-variation-settings: "wdth" 92;
   text-wrap: balance;
 }
 
@@ -1246,10 +1247,10 @@ a {
   gap: 0.14em;
   white-space: nowrap;
   font-weight: 620;
-  font-size: 18.8vw;
+  font-size: 17.6vw;
   line-height: 0.8;
   letter-spacing: -0.05em;
-  font-variation-settings: "wdth" 80, "opsz" 96;
+  font-variation-settings: "wdth" 80;
   color: var(--ink-3);
 }
 .footer__mark > span {

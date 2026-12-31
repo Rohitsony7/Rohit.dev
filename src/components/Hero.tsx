@@ -90,7 +90,7 @@ export function Hero({ onReady }: { onReady: () => void }) {
       if (!still) {
         const tl = gsap.timeline({ delay: 0.3 });
         tl.from(".hero__line > span", { yPercent: 105, duration: 1.3, ease: "expo.out", stagger: 0.1 })
-          .fromTo(".hero__title", { "--w": 75 }, { "--w": 100, duration: 1.8, ease: "expo.inOut" }, 0)
+          .fromTo(".hero__title", { "--w": 118 }, { "--w": 90, duration: 1.8, ease: "expo.inOut" }, 0)
           .from(".hero__lede, .hero__actions", { opacity: 0, y: 14, duration: 1, ease: "power3.out", stagger: 0.08 }, 0.8);
       }
 
