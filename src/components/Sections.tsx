@@ -1,67 +1,117 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { gsap, prefersReducedMotion, scrollToId } from "../lib/motion";
-import { experience, process, services, stack, studio, work, yearsOfExperience, type WorkItem } from "../data";
+import { resumeData, totalExperience } from "../data/resume";
+import { links, process } from "../data/studio";
 
-/* ---------- Intro ---------- */
+const ease = [0.16, 1, 0.3, 1] as const;
 
-export function Intro() {
-  const years = yearsOfExperience();
+/* ---------- Statement: words fill in as you read ---------- */
+
+export function Statement() {
+  const ref = useRef<HTMLElement>(null);
+  const text = `${resumeData.bio} ${resumeData.aiInterest} Through the studio I take on a few projects at a time and carry each one from the first sketch to launch, then keep it running.`;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".statement__w",
+        { opacity: 0.16 },
+        {
+          opacity: 1,
+          ease: "none",
+          stagger: 0.05,
+          scrollTrigger: { trigger: ".statement__text", start: "top 80%", end: "bottom 45%", scrub: 0.4 },
+        },
+      );
+    }, el);
+    return () => ctx.revert();
+  }, []);
   return (
-    <section className="intro wrap" aria-label="About the studio">
-      <p className="intro__text">
-        I'm Rohit Soni, a lead software engineer with {years} years of shipping products in India and the US. The
-        studio is where I take on a few projects at a time and carry each one from first sketch to launch, then keep
-        it healthy.
+    <section ref={ref} id="about" className="statement wrap" aria-labelledby="about-title">
+      <h2 id="about-title" className="kicker">
+        About
+      </h2>
+      <p className="statement__text">
+        {text.split(" ").map((w, i) => (
+          <span className="statement__w" key={i}>
+            {w}{" "}
+          </span>
+        ))}
       </p>
+      <dl className="figures">
+        <div>
+          <dt>Experience</dt>
+          <dd>{totalExperience}</dd>
+        </div>
+        <div>
+          <dt>Roles</dt>
+          <dd>{resumeData.experience.length}</dd>
+        </div>
+        <div>
+          <dt>Based in</dt>
+          <dd>{resumeData.location}</dd>
+        </div>
+        <div>
+          <dt>Languages</dt>
+          <dd>{resumeData.languages.join(", ")}</dd>
+        </div>
+      </dl>
     </section>
   );
 }
 
-/* ---------- Services: rows that open on tap ---------- */
+/* ---------- Experience: every role, every line ---------- */
 
-export function Services() {
-  const [open, setOpen] = useState<string | null>(services[0].title);
+export function Experience() {
+  const [open, setOpen] = useState<number | null>(resumeData.experience[0].id);
   const reduce = useReducedMotion();
   return (
-    <section id="services" className="section wrap" aria-labelledby="services-title">
-      <h2 id="services-title" className="section-title">
-        What I build and look after
-      </h2>
-      <ul className="services">
-        {services.map((s) => {
-          const isOpen = open === s.title;
-          const panelId = `svc-${s.no}`;
+    <section id="experience" className="section wrap" aria-labelledby="exp-title">
+      <header className="head">
+        <h2 id="exp-title" className="title">
+          Experience
+        </h2>
+        <p className="head__aside">Building for the web since 2019.</p>
+      </header>
+      <ul className="roles">
+        {resumeData.experience.map((r) => {
+          const isOpen = open === r.id;
           return (
-            <li key={s.no} className={`service ${isOpen ? "is-open" : ""}`}>
-              <button
-                className="service__head"
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                onClick={() => setOpen(isOpen ? null : s.title)}
-              >
-                <span className="service__title">{s.title}</span>
-                <span className="service__lede">{s.lede}</span>
-                <span className="service__sign" aria-hidden="true">
-                  <i />
-                  <i />
-                </span>
+            <li key={r.id} className={`role ${isOpen ? "is-open" : ""}`}>
+              <button className="role__head" aria-expanded={isOpen} aria-controls={`role-${r.id}`} onClick={() => setOpen(isOpen ? null : r.id)}>
+                <span className="role__co">{r.company}</span>
+                <span className="role__title">{r.title}</span>
+                <span className="role__when">{r.period.replace(/\s+for\s+.*$/, "").trim()}</span>
+                <span className="role__sign" aria-hidden="true" />
               </button>
               <AnimatePresence initial={false}>
                 {isOpen && (
                   <motion.div
-                    id={panelId}
-                    className="service__panel"
+                    id={`role-${r.id}`}
+                    className="role__body"
                     initial={reduce ? false : { height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={reduce ? undefined : { height: 0, opacity: 0 }}
-                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.55, ease }}
                   >
-                    <ul className="service__list">
-                      {s.includes.map((i) => (
-                        <li key={i}>{i}</li>
-                      ))}
-                    </ul>
+                    <div className="role__inner">
+                      <p className="role__meta">
+                        {r.location}
+                        {r.current ? ", current role" : ""}
+                      </p>
+                      <ul className="role__points">
+                        {r.description.map((d) => (
+                          <li key={d}>{d}</li>
+                        ))}
+                      </ul>
+                      <ul className="chips">
+                        {r.technologies.map((t) => (
+                          <li key={t}>{t}</li>
+                        ))}
+                      </ul>
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -73,206 +123,207 @@ export function Services() {
   );
 }
 
-/* ---------- Work: panels that stack as you scroll ---------- */
+/* ---------- Work: Laddu, then live GitHub projects ---------- */
 
-function Waveform() {
+type Repo = {
+  id: number;
+  name: string;
+  description: string | null;
+  html_url: string;
+  homepage: string | null;
+  stargazers_count: number;
+  language: string | null;
+  updated_at: string;
+};
+
+function useRepos() {
+  const [state, setState] = useState<{ status: "loading" | "ok" | "error"; repos: Repo[] }>({ status: "loading", repos: [] });
+  useEffect(() => {
+    let alive = true;
+    fetch("https://api.github.com/users/Rohitsony7/repos?sort=updated&per_page=12", { headers: { Accept: "application/vnd.github+json" } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data: Repo[]) => {
+        if (!alive) return;
+        // Same filter as the previous site: leave out practice and clone repos.
+        const repos = data
+          .filter((r) => !r.name.includes("leetcode") && !r.name.includes("clone"))
+          .sort((a, b) => b.stargazers_count - a.stargazers_count);
+        setState({ status: "ok", repos });
+      })
+      .catch(() => alive && setState({ status: "error", repos: [] }));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return state;
+}
+
+const safeUrl = (u: string | null) => (u && /^https:\/\//.test(u) ? u : null);
+
+function Voice() {
   return (
-    <div className="wave" aria-hidden="true">
-      {Array.from({ length: 32 }, (_, i) => (
-        <i key={i} style={{ animationDelay: `${(i * 97) % 1100}ms` }} />
+    <div className="voice" aria-hidden="true">
+      {Array.from({ length: 40 }, (_, i) => (
+        <i key={i} style={{ animationDelay: `${(i * 83) % 1200}ms` }} />
       ))}
     </div>
   );
 }
 
-function Circles() {
-  // Rings and points: a nod to the dashboards of India's telecom circles.
-  return (
-    <svg className="circles" viewBox="0 0 200 200" aria-hidden="true">
-      {Array.from({ length: 6 }, (_, i) => (
-        <circle key={i} cx="100" cy="100" r={18 + i * 14} />
-      ))}
-      {Array.from({ length: 22 }, (_, i) => {
-        const a = (i / 22) * Math.PI * 2;
-        const r = 32 + ((i * 37) % 60);
-        return <circle key={`d${i}`} className="node" cx={100 + Math.cos(a) * r} cy={100 + Math.sin(a) * r} r="2.2" />;
-      })}
-    </svg>
-  );
-}
-
-function Terraces() {
-  return (
-    <svg className="terraces" viewBox="0 0 240 150" aria-hidden="true">
-      {Array.from({ length: 6 }, (_, i) => (
-        <rect key={i} x={i * 16} y={i * 18 + 12} width={240 - i * 32} height="12" rx="1" />
-      ))}
-    </svg>
-  );
-}
-
-function WorkPanel({ item, index }: { item: WorkItem; index: number }) {
-  return (
-    <article className={`case case--${item.kind}`} style={{ "--i": index } as React.CSSProperties}>
-      <div className="case__body">
-        <p className="case__meta">
-          {item.role}
-          <br />
-          <span className="muted">{item.year}</span>
-        </p>
-        <h3 className="case__title">{item.title}</h3>
-        <p className="case__summary">{item.summary}</p>
-        {item.facts && (
-          <dl className="facts">
-            {item.facts.map((f) => (
-              <div key={f.label}>
-                <dt>{f.value}</dt>
-                <dd>{f.label}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        <ul className="tags">
-          {item.tags.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
-      </div>
-      <div className="case__plate">
-        {item.kind === "own" && <Waveform />}
-        {item.kind === "career" && <Circles />}
-        {item.kind === "sealed" && <Terraces />}
-      </div>
-    </article>
-  );
-}
-
 export function Work() {
+  const { status, repos } = useRepos();
+  const sp = resumeData.sideProject;
   return (
     <section id="work" className="section wrap" aria-labelledby="work-title">
-      <h2 id="work-title" className="section-title">
-        Selected work
-      </h2>
-      <div className="cases">
-        {work.map((w, i) => (
-          <WorkPanel key={w.no} item={w} index={i} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Process: a sideways walk on desktop ---------- */
-
-function LevelGlyph({ level }: { level: number }) {
-  return (
-    <svg className="glyph" viewBox="0 0 100 60" aria-hidden="true">
-      {Array.from({ length: 5 }, (_, i) => (
-        <rect key={i} x={i * 10} y={i * 11} width={100 - i * 20} height="9" className={i === level ? "lit" : ""} />
-      ))}
-    </svg>
-  );
-}
-
-export function Process() {
-  const ref = useRef<HTMLElement>(null);
-  const track = useRef<HTMLOListElement>(null);
-
-  useEffect(() => {
-    const host = ref.current;
-    const rail = track.current;
-    if (!host || !rail) return;
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      const distance = () => Math.max(0, rail.scrollWidth - window.innerWidth);
-      const tween = gsap.to(rail, {
-        x: () => -distance(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: host,
-          start: "top top",
-          end: () => `+=${distance()}`,
-          scrub: 0.8,
-          pin: true,
-          invalidateOnRefresh: true,
-        },
-      });
-      return () => tween.kill();
-    });
-    return () => mm.revert();
-  }, []);
-
-  return (
-    <section ref={ref} id="process" className="process" aria-labelledby="process-title">
-      <div className="process__head wrap">
-        <h2 id="process-title" className="section-title">
-          How a project runs
+      <header className="head">
+        <h2 id="work-title" className="title">
+          Work
         </h2>
-        <p className="process__note">Five steps, from the first call to the years after launch.</p>
-      </div>
-      <ol ref={track} className="process__rail">
-        {process.map((p, i) => (
-          <li key={p.no} className="step">
-            <LevelGlyph level={i} />
-            <span className="step__no">{i + 1}</span>
-            <h3 className="step__title">{p.title}</h3>
-            <p className="step__body">{p.body}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
+        <p className="head__aside">Client case studies appear here once each client is happy for them to be shown.</p>
+      </header>
 
-/* ---------- About ---------- */
-
-export function About() {
-  return (
-    <section id="about" className="section wrap" aria-labelledby="about-title">
-      <h2 id="about-title" className="section-title">
-        Who you'll work with
-      </h2>
-      <div className="about">
-        <div className="about__copy">
-          <p>
-            I started writing production code in 2019, led frontend for Jio's 5G R&D team and today build web products
-            for a US company. That work taught me what keeps software alive after launch: fast pages, clean code,
-            careful security and someone who answers when things break.
+      <article className="feature">
+        <div className="feature__copy">
+          <p className="feature__meta">
+            {sp.tagline}, {sp.status.toLowerCase()}
           </p>
-          <p className="muted">
-            Outside my day job I build with AI, voice agents and real-time 3D, and bring the best of it into client work.
-          </p>
-          <div className="about__links">
-            <a className="btn btn--ghost" href={studio.resume} target="_blank" rel="noopener">
-              Read my résumé
-            </a>
-            <a className="link" href={studio.linkedin} target="_blank" rel="noopener noreferrer">
-              LinkedIn
-            </a>
-            <a className="link" href={studio.github} target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
-          </div>
+          <h3 className="feature__name">{sp.name}</h3>
+          <p className="feature__text">{sp.description}</p>
+          <ul className="chips chips--dark">
+            {sp.tags.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
         </div>
-        <div className="about__ledger">
-          <h3 className="small-head">Experience</h3>
-          <ul className="ledger">
-            {experience.map((e) => (
-              <li key={e.company}>
-                <span className="ledger__co">{e.company}</span>
-                <span className="ledger__role muted">{e.role}</span>
-                <span className="ledger__when muted">{e.period}</span>
+        <Voice />
+      </article>
+
+      <div className="repos">
+        <div className="repos__head">
+          <h3>On GitHub</h3>
+          <a className="link" href={links.github} target="_blank" rel="noopener noreferrer">
+            All projects
+          </a>
+        </div>
+        {status === "loading" && <p className="repos__note">Loading projects from GitHub…</p>}
+        {status === "error" && (
+          <p className="repos__note">
+            GitHub didn't answer just now.{" "}
+            <a className="link" href={links.github} target="_blank" rel="noopener noreferrer">
+              Open the projects on GitHub
+            </a>
+            .
+          </p>
+        )}
+        {status === "ok" && (
+          <ul className="repos__list">
+            {repos.map((r) => (
+              <li key={r.id}>
+                <a href={r.html_url} target="_blank" rel="noopener noreferrer" className="repo">
+                  <span className="repo__name">{r.name.replace(/[-_]/g, " ")}</span>
+                  <span className="repo__desc">{r.description || "No description yet."}</span>
+                  <span className="repo__lang">{r.language || "Mixed"}</span>
+                  <span className="repo__stars">{r.stargazers_count ? `${r.stargazers_count} ★` : ""}</span>
+                </a>
+                {safeUrl(r.homepage) && (
+                  <a className="repo__live" href={safeUrl(r.homepage)!} target="_blank" rel="noopener noreferrer">
+                    Live site
+                  </a>
+                )}
               </li>
             ))}
           </ul>
-          <h3 className="small-head">Tools I reach for</h3>
-          <ul className="tags tags--wide">
-            {stack.map((s) => (
-              <li key={s}>{s}</li>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ---------- Toolkit, education, certificates ---------- */
+
+const categoryNames: Record<string, string> = {
+  AI_tools: "AI tools",
+  frontend_stack: "Frontend",
+  backend_stack: "Backend",
+  data_visualisation: "Data visualisation",
+  message_queue: "Message queues",
+  version_control: "Version control",
+  operating_systems: "Operating systems",
+};
+
+export function Toolkit() {
+  const cats = Object.entries(resumeData.skills_categories);
+  return (
+    <section id="toolkit" className="section wrap" aria-labelledby="tool-title">
+      <header className="head">
+        <h2 id="tool-title" className="title">
+          Toolkit
+        </h2>
+        <p className="head__aside">Day to day: {resumeData.skills.join(", ")}.</p>
+      </header>
+      <div className="toolkit">
+        {cats.map(([key, items]) => (
+          <div key={key} className="toolkit__cat">
+            <h3>{categoryNames[key] ?? key}</h3>
+            <ul>
+              {(items as string[]).map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div className="schooling">
+        <div className="schooling__block">
+          <h3>Education</h3>
+          <p className="schooling__main">{resumeData.education.degree}</p>
+          <p className="schooling__sub">
+            {resumeData.education.institution}, {resumeData.education.location}. {resumeData.education.year}.
+          </p>
+        </div>
+        <div className="schooling__block">
+          <h3>Certificates</h3>
+          <ul className="certs">
+            {resumeData.certificates.map((c) => (
+              <li key={c.url}>
+                <a className="link" href={c.url} target="_blank" rel="noopener noreferrer">
+                  {c.name}
+                </a>
+                <span>{c.issuer}</span>
+              </li>
             ))}
           </ul>
         </div>
+        <div className="schooling__block">
+          <h3>Languages</h3>
+          <p className="schooling__main">{resumeData.languages.join(" and ")}</p>
+        </div>
       </div>
+    </section>
+  );
+}
+
+/* ---------- Process ---------- */
+
+export function Process() {
+  return (
+    <section id="process" className="section wrap" aria-labelledby="process-title">
+      <header className="head">
+        <h2 id="process-title" className="title">
+          How a project runs
+        </h2>
+        <p className="head__aside">Five steps, from the first call to the years after launch.</p>
+      </header>
+      <ol className="steps">
+        {process.map((s, i) => (
+          <li key={s.title}>
+            <span className="steps__n">{i + 1}</span>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -285,50 +336,43 @@ export function Footer() {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
-      gsap.from(".footer__mark > span", {
-        yPercent: 40,
-        opacity: 0,
-        duration: 1.4,
+      gsap.from(".footer__mark .char", {
+        yPercent: 100,
+        duration: 1.2,
         ease: "expo.out",
-        stagger: 0.12,
-        scrollTrigger: { trigger: ".footer__mark", start: "top 90%", once: true },
+        stagger: 0.03,
+        scrollTrigger: { trigger: ".footer__mark", start: "top 92%", once: true },
       });
     }, el);
     return () => ctx.revert();
   }, []);
-
   const year = new Date().getFullYear();
   return (
     <footer ref={ref} className="footer">
-      <div className="wrap footer__top">
-        <div className="footer__write">
-          <p className="muted">New project or a question about an old one?</p>
-          <a className="link link--big" href={`mailto:${studio.email}`}>
-            {studio.email}
-          </a>
-        </div>
-        <div className="footer__cols">
-          <nav aria-label="Elsewhere" className="footer__nav">
-            <a href={studio.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a href={studio.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href={studio.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
-            <a href="#top" onClick={(e) => { e.preventDefault(); scrollToId("top"); }}>Back to top</a>
-          </nav>
-          <p className="footer__notes muted">
-            Build notes, short reels from each project, are coming to Instagram at {studio.instagramHandle}.
-          </p>
-        </div>
+      <div className="wrap footer__row">
+        <nav aria-label="Elsewhere" className="footer__nav">
+          <a href={links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href={links.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href={links.twitter} target="_blank" rel="noopener noreferrer">Twitter</a>
+          <a href={links.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href={links.resume} target="_blank" rel="noopener">Résumé</a>
+        </nav>
+        <a href="#top" className="footer__top" onClick={(e) => { e.preventDefault(); scrollToId("top"); }}>
+          Back to top
+        </a>
       </div>
-      <p className="footer__mark" aria-label={studio.name}>
-        <span aria-hidden="true">Rohit</span>
-        <span aria-hidden="true">Soni</span>
-        <span aria-hidden="true">Studio</span>
+      <p className="footer__mark" aria-label={resumeData.name}>
+        {resumeData.name.split("").map((c, i) => (
+          <span className="char" key={i} aria-hidden="true">
+            {c === " " ? "\u00a0" : c}
+          </span>
+        ))}
       </p>
-      <div className="wrap footer__base muted">
-        <span>© {year} {studio.name}. Made in India.</span>
+      <div className="wrap footer__base">
+        <span>© {year} Rohit Soni Studio. Made in India.</span>
         <span>
           Designed and built by{" "}
-          <a href={studio.linkedin} target="_blank" rel="noopener noreferrer">
+          <a href={links.linkedin} target="_blank" rel="noopener noreferrer">
             Rohit Soni
           </a>
         </span>

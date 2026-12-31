@@ -1,61 +1,85 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, isLowPower, prefersReducedMotion, scrollToId } from "../lib/motion";
+import { services as layers } from "../data/studio";
+import { resumeData } from "../data/resume";
 import { Magnetic } from "./Magnetic";
 
 export function Hero({ onReady }: { onReady: () => void }) {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const tagRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [webgl, setWebgl] = useState(true);
+  const [active, setActive] = useState(-1);
 
-  // 3D scene: loaded on its own so the text shows first.
   useEffect(() => {
     const el = canvas.current;
     const host = section.current;
     if (!el || !host) return;
-
-    let well: import("../three/Stepwell").Stepwell | null = null;
+    let stack: import("../three/Stack").Stack | null = null;
     let disposed = false;
     const cleanups: (() => void)[] = [];
 
-    import("../three/Stepwell")
-      .then(({ Stepwell }) => {
+    import("../three/Stack")
+      .then(({ Stack }) => {
         if (disposed) return;
+        const wide = () => window.innerWidth >= 1024;
         try {
-          well = new Stepwell({
+          stack = new Stack({
             canvas: el,
             reducedMotion: prefersReducedMotion(),
             lowPower: isLowPower(),
             onReady,
+            onAnchors: (pts) => {
+              const showTags = wide();
+              pts.forEach((p, i) => {
+                const tag = tagRefs.current[i];
+                if (!tag) return;
+                tag.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
+                tag.dataset.on = showTags && p.visible ? "1" : "0";
+              });
+            },
           });
         } catch {
           setWebgl(false);
           onReady();
           return;
         }
-        const w = well;
+        const s = stack;
+        const range = (p: number, a: number, b: number) => gsap.utils.clamp(0, 1, (p - a) / (b - a));
 
         const st = ScrollTrigger.create({
           trigger: host,
           start: "top top",
           end: "bottom bottom",
-          onUpdate: (self) => w.setProgress(self.progress),
+          onUpdate: (self) => {
+            const p = self.progress;
+            const open = range(p, 0.18, 0.55);
+            s.setExplode(open);
+            s.setTurn(open * 0.55);
+            s.setShift(wide() ? gsap.utils.interpolate(1.25, -2.2, open) : 0);
+            const idx = p < 0.36 ? -1 : Math.min(layers.length - 1, Math.floor((p - 0.36) / 0.11));
+            setActive(idx);
+            host.style.setProperty("--open", open.toFixed(3));
+          },
         });
         cleanups.push(() => st.kill());
 
-        const onResize = () => w.resize();
+        const onResize = () => {
+          s.resize();
+          ScrollTrigger.refresh();
+        };
         window.addEventListener("resize", onResize);
         cleanups.push(() => window.removeEventListener("resize", onResize));
 
         if (window.matchMedia("(pointer: fine)").matches) {
           const onMove = (e: PointerEvent) =>
-            w.setPointer((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
+            s.setPointer((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
           window.addEventListener("pointermove", onMove, { passive: true });
           cleanups.push(() => window.removeEventListener("pointermove", onMove));
         }
 
-        // Render only while the hero is on screen and the tab is visible.
         let onScreen = true;
-        const sync = () => (onScreen && !document.hidden ? w.start() : w.stop());
+        const sync = () => (onScreen && !document.hidden ? s.start() : s.stop());
         const io = new IntersectionObserver(([entry]) => {
           onScreen = entry.isIntersecting;
           sync();
@@ -76,73 +100,100 @@ export function Hero({ onReady }: { onReady: () => void }) {
     return () => {
       disposed = true;
       cleanups.forEach((c) => c());
-      well?.dispose();
+      stack?.dispose();
     };
   }, [onReady]);
 
-  // The one orchestrated moment: terraced lines open out on load, then the copy
-  // gives way to the descent as you scroll.
+  // Load-in for the name, then the copy hands over to the layer list on scroll.
   useEffect(() => {
     const host = section.current;
     if (!host) return;
     const ctx = gsap.context(() => {
       const still = prefersReducedMotion();
       if (!still) {
-        const tl = gsap.timeline({ delay: 0.3 });
-        tl.from(".hero__line > span", { yPercent: 105, duration: 1.3, ease: "expo.out", stagger: 0.1 })
-          .fromTo(".hero__title", { "--w": 118 }, { "--w": 90, duration: 1.8, ease: "expo.inOut" }, 0)
-          .from(".hero__lede, .hero__actions", { opacity: 0, y: 14, duration: 1, ease: "power3.out", stagger: 0.08 }, 0.8);
+        gsap
+          .timeline({ delay: 0.25 })
+          .from(".intro__name .char", { yPercent: 110, duration: 1.2, ease: "expo.out", stagger: 0.035 })
+          .from(".intro__line, .intro__actions, .intro__meta", { opacity: 0, y: 12, duration: 0.9, ease: "power3.out", stagger: 0.07 }, 0.55);
       }
-
       gsap
-        .timeline({
-          scrollTrigger: { trigger: host, start: "top top", end: "bottom bottom", scrub: still ? true : 0.6 },
-        })
-        .to(".hero__copy", { opacity: 0, y: -60, ease: "none", duration: 0.28 }, 0.04)
-        .fromTo(".hero__layers", { opacity: 0, y: 40 }, { opacity: 1, y: 0, ease: "none", duration: 0.2 }, 0.5)
-        .to(".hero__layers", { opacity: 0, y: -30, ease: "none", duration: 0.15 }, 0.86);
+        .timeline({ scrollTrigger: { trigger: host, start: "top top", end: "bottom bottom", scrub: still ? true : 0.5 } })
+        .to(".intro", { opacity: 0, y: -40, ease: "none", duration: 0.16 }, 0.14)
+        .fromTo(".layers", { opacity: 0, y: 30 }, { opacity: 1, y: 0, ease: "none", duration: 0.12 }, 0.3)
+        .to(".layers", { opacity: 0, ease: "none", duration: 0.06 }, 0.94);
     }, host);
     return () => ctx.revert();
   }, []);
 
-  return (
-    <section ref={section} id="top" className="hero" aria-label="Introduction">
-      <div className="hero__stage">
-        {webgl ? (
-          <canvas ref={canvas} className="hero__canvas" aria-hidden="true" />
-        ) : (
-          <div className="hero__fallback" aria-hidden="true" />
-        )}
-        <div className="hero__vignette" aria-hidden="true" />
+  const name = resumeData.name.split(" ");
 
-        <div className="hero__copy">
-          <h1 className="hero__title">
-            <span className="hero__line"><span>Websites people</span></span>
-            <span className="hero__line"><span>remember.</span></span>
-            <span className="hero__line"><span>Software that</span></span>
-            <span className="hero__line"><span>keeps running.</span></span>
+  return (
+    <section ref={section} id="top" className="stage" aria-label="Introduction">
+      <div className="stage__sticky">
+        {webgl ? <canvas ref={canvas} className="stage__canvas" aria-hidden="true" /> : <div className="stage__fallback" aria-hidden="true" />}
+
+        <div className="stage__tags" aria-hidden="true">
+          {layers.map((l, i) => (
+            <span key={l.name} ref={(n) => (tagRefs.current[i] = n)} className={`tag ${active === i ? "is-on" : ""}`}>
+              <i />
+              {l.name}
+            </span>
+          ))}
+        </div>
+
+        <div className="intro">
+          <h1 className="intro__name" aria-label={resumeData.name}>
+            {name.map((word) => (
+              <span className="word" key={word} aria-hidden="true">
+                {word.split("").map((c, i) => (
+                  <span className="char" key={i}>
+                    {c}
+                  </span>
+                ))}
+              </span>
+            ))}
           </h1>
-          <div className="hero__foot">
-            <p className="hero__lede">
-              Rohit Soni Studio designs, builds and looks after websites and software for businesses worldwide. One
-              engineer from India, the whole job.
+          <div className="intro__foot">
+            <p className="intro__line">
+              Lead software engineer and one-person studio from India. I design, build and look after websites and
+              software for clients worldwide.
             </p>
-            <div className="hero__actions">
+            <div className="intro__actions">
               <Magnetic>
-                <a className="btn btn--solid" href="#contact" onClick={(e) => { e.preventDefault(); scrollToId("contact"); }}>
+                <a className="btn btn--ink" href="#contact" onClick={(e) => { e.preventDefault(); scrollToId("contact"); }}>
                   Start a project
                 </a>
               </Magnetic>
-              <a className="btn btn--ghost" href="#services" onClick={(e) => { e.preventDefault(); scrollToId("services"); }}>
+              <a className="btn btn--line" href="#services" onClick={(e) => { e.preventDefault(); scrollToId("services"); }}>
                 See services
               </a>
             </div>
           </div>
+          <p className="intro__meta">
+            {resumeData.title}, {resumeData.location}
+          </p>
         </div>
 
-        <p className="hero__layers">
-          Every build is made in layers, from the first step down to the water.
-        </p>
+        <div className="layers">
+          <h2 className="layers__title">Five services, one person.</h2>
+          <ol className="layers__list">
+            {layers.map((l, i) => (
+              <li key={l.name} className={active === i ? "is-on" : ""}>
+                <h3>{l.name}</h3>
+                <div className="layers__more">
+                  <div>
+                    <p>{l.line}</p>
+                    <ul>
+                      {l.includes.slice(0, 3).map((x) => (
+                        <li key={x}>{x}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
