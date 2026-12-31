@@ -6,7 +6,7 @@ export { totalExperience };
 
 export const resumeData = {
   name: "Rohit Soni",
-  title: "Lead Frontend Engineer",
+  title: "Lead Software Engineer",
   location: "Mumbai, India",
   email: "rsony.721@gmail.com",
   phone: "+91.789.193.8911",
