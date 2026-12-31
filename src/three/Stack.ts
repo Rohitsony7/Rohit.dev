@@ -39,6 +39,9 @@ export class Stack {
   private pointer = new THREE.Vector2();
   private pointerNow = new THREE.Vector2();
   private anchor = new THREE.Vector3();
+  private ray = new THREE.Raycaster();
+  private hl = -1;
+  private hlNow: number[] = [0, 0, 0, 0, 0];
   private size = { w: 1, h: 1 };
 
   constructor(private opts: StackOptions) {
@@ -95,6 +98,18 @@ export class Stack {
     (this.slabs[0].material as THREE.MeshPhysicalMaterial).color.set(hex);
     this.dirty = true;
   }
+  /** Brighten and nudge out one layer (-1 for none). */
+  setHighlight(i: number) {
+    if (i === this.hl) return;
+    this.hl = i;
+    this.dirty = true;
+  }
+  /** Which layer sits under a point in CSS pixels relative to the canvas, or -1. */
+  pick(x: number, y: number) {
+    this.ray.setFromCamera(new THREE.Vector2((x / this.size.w) * 2 - 1, -(y / this.size.h) * 2 + 1), this.camera);
+    const hit = this.ray.intersectObjects(this.slabs, false)[0];
+    return hit ? this.slabs.indexOf(hit.object as THREE.Mesh) : -1;
+  }
   setPointer(x: number, y: number) {
     this.pointer.set(x, y);
     this.dirty = true;
@@ -146,7 +161,13 @@ export class Stack {
     this.now.turn += (this.target.turn - this.now.turn) * k(0.09);
     this.now.shift += (this.target.shift - this.now.shift) * k(0.09);
     this.pointerNow.lerp(this.pointer, k(0.06));
-    const moved = Math.abs(before - (this.now.explode + this.now.turn + this.now.shift)) > 1e-5;
+    let hlMoved = false;
+    this.hlNow = this.hlNow.map((v, i) => {
+      const n = v + ((i === this.hl ? 1 : 0) - v) * k(0.15);
+      if (Math.abs(n - v) > 1e-4) hlMoved = true;
+      return n;
+    });
+    const moved = hlMoved || Math.abs(before - (this.now.explode + this.now.turn + this.now.shift)) > 1e-5;
     if (still && !moved && !this.dirty) return;
     this.dirty = false;
 
@@ -159,6 +180,11 @@ export class Stack {
       s.position.y = THREE.MathUtils.lerp(closed, open, ease);
       // A slight fan, so each layer shows its face as it separates.
       s.rotation.y = fromCentre * 0.06 * ease;
+      const h = this.hlNow[i];
+      s.position.x = h * 0.35 * ease;
+      const m = s.material as THREE.MeshPhysicalMaterial;
+      m.emissive.setRGB(1, 1, 1);
+      m.emissiveIntensity = h * 0.12;
     });
     const idle = still ? 0 : Math.sin(t * 0.5) * 0.05;
     this.group.rotation.y = -0.35 + this.now.turn + this.pointerNow.x * 0.25 + idle;

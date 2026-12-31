@@ -1,31 +1,90 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { isLowPower, prefersReducedMotion, scrollToId } from "../lib/motion";
 import { services, studio } from "../data/studio";
 import { accentNow } from "../data/accents";
 import { Kinetic } from "./Kinetic";
 import { Magnetic } from "./Magnetic";
 
+/** One short line per layer, shown when the stack opens. Order matches the slabs, top first. */
+const layerLines: Record<string, string> = {
+  "3d-websites": "Sites with one moment people remember",
+  saas: "Products customers sign in to and pay for",
+  hosting: "Fast, cheap to run, ready to grow",
+  security: "Gaps found and fixed, in plain words",
+  care: "Updates, backups and fixes every month",
+};
+
+type StackApi = { setHighlight: (i: number) => void };
+
 /** The five services as a stack you can play with: drag to turn, click to pull apart. */
 function Toy({ onReady }: { onReady: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [webgl, setWebgl] = useState(true);
+  const [open, setOpenState] = useState(false);
+  const [hot, setHot] = useState(-1);
+  const api = useRef<StackApi | null>(null);
+  const labelRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const lineRefs = useRef<(SVGPathElement | null)[]>([]);
+  const wrap = useRef<HTMLDivElement>(null);
+  const reduce = prefersReducedMotion();
+  useEffect(() => api.current?.setHighlight(hot), [hot]);
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
     let alive = true;
     let cleanup = () => {};
+    // Keep each label beside its layer, spaced so they never overlap, with a leader line from the layer's edge.
+    const place = (pts: { x: number; y: number; visible: boolean }[]) => {
+      const box = wrap.current;
+      if (!box || !box.classList.contains("is-open")) return;
+      const w = box.clientWidth;
+      const lx = w - 40;
+      const hs = pts.map((_, i) => labelRefs.current[i]?.offsetHeight || 40);
+      const ys: number[] = [];
+      let last = -Infinity;
+      pts.forEach((p, i) => {
+        const y = Math.max(p.y, last + hs[i] / 2 + (i ? hs[i - 1] / 2 : 0) + 6);
+        ys.push(y);
+        last = y;
+      });
+      // Centre the column on the layers, then keep it inside the box.
+      const mean = (a: number[]) => a.reduce((t, v) => t + v, 0) / a.length;
+      let off = mean(pts.map((p) => p.y)) - mean(ys);
+      off = Math.max(off, hs[0] / 2 + 8 - ys[0]);
+      off = Math.min(off, box.clientHeight - hs[hs.length - 1] / 2 - 8 - ys[ys.length - 1]);
+      pts.forEach((p, i) => {
+        const el = labelRefs.current[i];
+        const ln = lineRefs.current[i];
+        if (!el || !ln) return;
+        const y = ys[i] + off;
+        el.style.transform = `translate(${lx - el.offsetWidth}px, ${y - hs[i] / 2}px)`;
+        const ex = lx - el.offsetWidth - 6;
+        ln.setAttribute("d", `M${p.x.toFixed(1)} ${p.y.toFixed(1)} C${(p.x + 30).toFixed(1)} ${p.y.toFixed(1)} ${(ex - 30).toFixed(1)} ${y.toFixed(1)} ${ex.toFixed(1)} ${y.toFixed(1)}`);
+      });
+    };
     import("../three/Stack")
       .then(({ Stack }) => {
         if (!alive) return;
         let s: InstanceType<typeof Stack>;
         try {
-          s = new Stack({ canvas, reducedMotion: prefersReducedMotion(), lowPower: isLowPower(), onReady });
+          s = new Stack({ canvas, reducedMotion: prefersReducedMotion(), lowPower: isLowPower(), onReady, onAnchors: place });
         } catch {
           setWebgl(false);
           onReady();
           return;
         }
+        api.current = s;
         let open = false;
+        const wide = () => window.matchMedia("(min-width: 901px)").matches;
+        const setOpen = (v: boolean) => {
+          open = v;
+          s.setExplode(v ? 1 : 0);
+          // On wide screens, slide the stack left to make room for the labels.
+          s.setShift(v && wide() ? -2.1 : 0);
+          setOpenState(v);
+          if (!v) setHot(-1);
+        };
         let drag = false;
         let sx = 0;
         let turn = 0;
@@ -41,24 +100,31 @@ function Toy({ onReady }: { onReady: () => void }) {
           const r = canvas.getBoundingClientRect();
           const c = (v: number) => Math.max(-1, Math.min(1, v));
           s.setPointer(c(((e.clientX - r.left) / r.width) * 2 - 1), c(((e.clientY - r.top) / r.height) * 2 - 1));
+          if (open && !drag && e.target === canvas) {
+            const i = s.pick(e.clientX - r.left, e.clientY - r.top);
+            setHot(i);
+            canvas.style.cursor = i >= 0 ? "pointer" : "";
+          }
           if (!drag) return;
           moved = Math.max(moved, Math.abs(e.clientX - sx));
           turn = base + (e.clientX - sx) / 160;
           s.setTurn(turn);
         };
-        const up = () => {
+        const up = (e: PointerEvent) => {
           if (drag && moved < 5) {
-            open = !open;
-            s.setExplode(open ? 1 : 0);
+            const r = canvas.getBoundingClientRect();
+            const i = open ? s.pick(e.clientX - r.left, e.clientY - r.top) : -1;
+            if (i >= 0) scrollToId(services[i].id);
+            else setOpen(!open);
           }
           drag = false;
         };
         const key = (e: KeyboardEvent) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            open = !open;
-            s.setExplode(open ? 1 : 0);
+            setOpen(!open);
           }
+          if (e.key === "Escape" && open) setOpen(false);
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") s.setTurn((turn += e.key === "ArrowLeft" ? -0.3 : 0.3));
         };
         const recolour = () => s.setTopColor(accentNow().slab);
@@ -86,6 +152,7 @@ function Toy({ onReady }: { onReady: () => void }) {
           window.removeEventListener("accent-change", recolour);
           document.removeEventListener("visibilitychange", vis);
           window.removeEventListener("resize", onResize);
+          api.current = null;
           s.dispose();
         };
       })
@@ -99,7 +166,7 @@ function Toy({ onReady }: { onReady: () => void }) {
     };
   }, [onReady]);
   return (
-    <div className="toy">
+    <div ref={wrap} className={`toy${open ? " is-open" : ""}`}>
       {webgl ? (
         <canvas
           ref={ref}
@@ -113,9 +180,47 @@ function Toy({ onReady }: { onReady: () => void }) {
       )}
       {webgl && (
         <p className="toy__hint" aria-hidden="true">
-          Drag to turn. Click to pull it apart.
+          {open ? "Pick a layer to jump to it." : "Drag to turn. Click to pull it apart."}
         </p>
       )}
+      <AnimatePresence>
+        {open && (
+          <motion.div className="layers" key="layers" initial="hide" animate="show" exit="hide" variants={{ show: { transition: { staggerChildren: reduce ? 0 : 0.09, delayChildren: reduce ? 0 : 0.25 } }, hide: { transition: { staggerChildren: reduce ? 0 : 0.04, staggerDirection: -1 } } }}>
+            <svg className="layers__lines" aria-hidden="true">
+              {services.map((sv, i) => (
+                <motion.path
+                  key={sv.id}
+                  ref={(el) => (lineRefs.current[i] = el)}
+                  className={hot === i ? "is-hot" : ""}
+                  variants={{ hide: { pathLength: 0, opacity: 0 }, show: { pathLength: 1, opacity: 1, transition: { duration: reduce ? 0 : 0.5, ease: [0.16, 1, 0.3, 1] } } }}
+                />
+              ))}
+            </svg>
+            <ol className="layers__list" aria-label="What each layer is">
+              {services.map((sv, i) => (
+                <motion.li key={sv.id} variants={{ hide: { opacity: 0, x: reduce ? 0 : 14 }, show: { opacity: 1, x: 0, transition: { duration: reduce ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] } } }}>
+                  <button
+                    ref={(el) => (labelRefs.current[i] = el)}
+                    type="button"
+                    className={`layer${hot === i ? " is-hot" : ""}${i === 0 ? " is-top" : ""}`}
+                    onPointerEnter={() => setHot(i)}
+                    onPointerLeave={() => setHot(-1)}
+                    onFocus={() => setHot(i)}
+                    onBlur={() => setHot(-1)}
+                    onClick={() => scrollToId(sv.id)}
+                  >
+                    <span className="layer__n">0{i + 1}</span>
+                    <span className="layer__text">
+                      <strong>{sv.name}</strong>
+                      <span>{layerLines[sv.id] ?? sv.line}</span>
+                    </span>
+                  </button>
+                </motion.li>
+              ))}
+            </ol>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
