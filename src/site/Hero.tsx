@@ -111,9 +111,11 @@ function Toy({ onReady }: { onReady: () => void }) {
       ) : (
         <div className="toy__fallback" aria-hidden="true" />
       )}
-      <p className="toy__hint" aria-hidden="true">
-        Drag to turn. Click to pull it apart.
-      </p>
+      {webgl && (
+        <p className="toy__hint" aria-hidden="true">
+          Drag to turn. Click to pull it apart.
+        </p>
+      )}
     </div>
   );
 }
