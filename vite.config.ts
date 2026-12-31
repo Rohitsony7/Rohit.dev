@@ -40,6 +40,7 @@ export default defineConfig({
     target: "es2020",
     chunkSizeWarningLimit: 800,
     rollupOptions: {
+      input: { main: "index.html", hero: "hero.html" },
       output: {
         manualChunks: { three: ["three"], motion: ["gsap", "lenis"] },
       },

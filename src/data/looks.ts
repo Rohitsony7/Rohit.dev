@@ -8,7 +8,7 @@ export type Slab = {
   transmission?: number;
 };
 
-export type Look = "mono" | "signal" | "midnight" | "kiln";
+export type Look = "mono" | "signal" | "midnight" | "kiln" | "paper";
 
 export const slabs: Record<Exclude<Look, "mono">, Slab[]> = {
   signal: [
@@ -25,6 +25,13 @@ export const slabs: Record<Exclude<Look, "mono">, Slab[]> = {
     { color: "#5a2557", metalness: 0.5, roughness: 0.3, clearcoat: 0.8 },
     { color: "#c8754b", metalness: 1, roughness: 0.22 },
   ],
+  paper: [
+    { color: "#1233ff", metalness: 0, roughness: 0.2, clearcoat: 1 },
+    { color: "#f3f1ec", metalness: 0, roughness: 0.45, clearcoat: 0.6 },
+    { color: "#16161a", metalness: 0.2, roughness: 0.25, clearcoat: 1 },
+    { color: "#e9e6df", metalness: 0, roughness: 0.45, clearcoat: 0.6 },
+    { color: "#d9d9de", metalness: 1, roughness: 0.12 },
+  ],
   kiln: [
     { color: "#b8432a", metalness: 0, roughness: 0.55, clearcoat: 0.35 },
     { color: "#2f3d73", metalness: 0, roughness: 0.45, clearcoat: 0.6 },
@@ -36,5 +43,5 @@ export const slabs: Record<Exclude<Look, "mono">, Slab[]> = {
 
 export function currentLook(): Look {
   const v = document.documentElement.dataset.look;
-  return v === "signal" || v === "midnight" || v === "kiln" ? v : "mono";
+  return v === "signal" || v === "midnight" || v === "kiln" || v === "paper" ? v : "mono";
 }
