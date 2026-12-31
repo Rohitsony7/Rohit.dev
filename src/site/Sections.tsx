@@ -119,7 +119,7 @@ export function Work() {
             <span>Built, shipped</span>
             <span>and running.</span>
           </h2>
-          <p className="sec-head__text">Client case studies go up here once each client is happy for them to be shown, Here is what we are building right now.</p>
+          <p className="sec-head__text">Client case studies go up here once each client is happy for them to be shown. Here is what we are building right now.</p>
         </div>
       </div>
       <div className="wrap">
