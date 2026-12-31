@@ -73,7 +73,7 @@ export const resumeData = {
     },
     {
       id: 2,
-      title: "Lead Frontend Engineer",
+      title: "Lead Software Engineer",
       company: "Jio Platforms Limited (5G R&D Team)",
       period: `Nov 2020 - April 2025 for 4 years 5 months`,
       location: "Mumbai, India",
